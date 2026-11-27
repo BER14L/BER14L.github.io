@@ -14,20 +14,27 @@
   /* ---------- small-screen menu (works without GSAP) ---------- */
   var menuBtn = document.querySelector('.nav__menu');
   var navEl = document.querySelector('.nav');
+  /* while the full-screen menu is open the page behind it is inert and does not scroll */
+  function setMenu(open) {
+    navEl.classList.toggle('is-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    docEl.classList.toggle('menu-open', open);
+    ['main', '.footer'].forEach(function (sel) { var el = document.querySelector(sel); if (el) el.inert = open; });
+    if (window.__lenis) { if (open) window.__lenis.stop(); else window.__lenis.start(); }
+  }
   function closeMenu() {
     if (!navEl.classList.contains('is-open')) return;
-    navEl.classList.remove('is-open');
-    menuBtn.setAttribute('aria-expanded', 'false');
+    setMenu(false);
   }
   window.closeMenu = closeMenu;
   if (menuBtn) {
     menuBtn.addEventListener('click', function () {
       var open = !navEl.classList.contains('is-open');
-      navEl.classList.toggle('is-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      setMenu(open);
       if (open) { var first = navEl.querySelector('.nav__links a'); if (first) first.focus(); }
     });
     navEl.querySelectorAll('.nav__links a').forEach(function (a) { a.addEventListener('click', closeMenu); });
+    window.matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) closeMenu(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && navEl.classList.contains('is-open')) { closeMenu(); menuBtn.focus(); } });
   }
 
@@ -69,6 +76,16 @@
   var lookNo = document.getElementById('lookNo'), lookTitle = document.getElementById('lookTitle');
   var GAP = 520; // depth between looks (px)
   function placeLooks(p) {
+    if (reduce) { /* reduced motion: no depth travel, looks crossfade in place */
+      var at = p * (LOOKS.length - 1), fi = Math.round(at);
+      lookEls.forEach(function (el, i) {
+        el.style.transform = 'translate3d(-50%,0,0)';
+        el.style.opacity = Math.min(1, Math.max(0, 1.5 - Math.abs(at - i) * 2)).toFixed(3);
+        el.style.zIndex = String(i === fi ? 2 : 1);
+      });
+      if (lookNo && LOOKS[fi]) { lookNo.textContent = LOOKS[fi].n; lookTitle.textContent = LOOKS[fi].t; }
+      return;
+    }
     var travel = GAP * (LOOKS.length - 1) + 380;
     var front = 0, best = Infinity;
     lookEls.forEach(function (el, i) {
@@ -83,7 +100,7 @@
     });
     if (lookNo && LOOKS[front]) { lookNo.textContent = LOOKS[front].n; lookTitle.textContent = LOOKS[front].t; }
   }
-  placeLooks(reduce ? .32 : 0);
+  placeLooks(0);
 
   /* ---------- word splitting with an unsplit accessible copy ---------- */
   function split(el) {
@@ -120,6 +137,7 @@
   var lenis = null;
   if (!reduce && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+    window.__lenis = lenis;
     lenis.on('scroll', ST.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
@@ -143,8 +161,11 @@
   var rows = gsap.utils.toArray('.hero__row');
   var heroBits = gsap.utils.toArray('.hero__kicker, .hero__lede, .hero__data > div, .hero__cue, .nav');
   if (reduce) {
-    gsap.set(rows, { clipPath: 'inset(0 0 0% 0)' });
+    /* reduced motion: the name and the details fade in, nothing sweeps or travels */
     if (window.HeroField) window.HeroField.setScan(1);
+    gsap.set(rows, { clipPath: 'none' });
+    gsap.fromTo(rows, { autoAlpha: 0 }, { autoAlpha: 1, duration: .8, stagger: .15, delay: .1, ease: 'power1.out' });
+    gsap.from(heroBits, { autoAlpha: 0, duration: .8, stagger: .05, delay: .4, ease: 'power1.out' });
   } else {
     var scan = document.querySelector('.hero__scan');
     var hero = document.querySelector('.hero');
@@ -179,9 +200,11 @@
     splitTweens = [];
     document.querySelectorAll('[data-split]').forEach(function (el) {
       var words = split(el);
-      if (reduce || final) return;
+      if (final) return;
       var tw;
-      if (el.classList.contains('manifesto__text')) {
+      if (reduce && !el.classList.contains('manifesto__text')) {
+        tw = gsap.from(words, { opacity: 0, duration: .8, stagger: .03, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      } else if (el.classList.contains('manifesto__text')) {
         gsap.set(words, { opacity: .12 });
         tw = gsap.to(words, { opacity: 1, stagger: .05, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
       } else {
@@ -200,15 +223,16 @@
   });
 
   /* ---------- generic reveals ---------- */
-  if (!reduce) {
-    gsap.utils.toArray('.label, .jel__lede, .vell__lede, .about__body p, .lab__copy > p, .ledger dl > div, .skills__table tr, .row, .contact__links li').forEach(function (el) {
-      gsap.from(el, { y: 24, autoAlpha: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-    });
+  /* reduced motion keeps the reveals as plain fades (no travel) */
+  gsap.utils.toArray('.label, .jel__lede, .vell__lede, .about__body p, .lab__copy > p, .ledger dl > div, .skills__table tr, .row, .contact__links li').forEach(function (el) {
+    gsap.from(el, { y: reduce ? 0 : 24, autoAlpha: 0, duration: reduce ? .7 : .9, ease: reduce ? 'power1.out' : 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+  });
+  {
     /* manifesto layers: the laser runs along the stack */
     var layers = gsap.utils.toArray('.manifesto__layers li');
     gsap.to(layers, { '--p': 1, stagger: .5, ease: 'none', scrollTrigger: { trigger: '.manifesto__layers', start: 'top 92%', end: 'top 50%', scrub: true } });
     /* receipt prints */
-    gsap.fromTo('.receipt__paper', { yPercent: -100 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.receipt', start: 'top 85%', end: 'top 35%', scrub: true } });
+    if (!reduce) gsap.fromTo('.receipt__paper', { yPercent: -100 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.receipt', start: 'top 85%', end: 'top 35%', scrub: true } });
   }
 
   /* ---------- layout-dependent scenes ---------- */
@@ -218,10 +242,10 @@
   var mm = gsap.matchMedia();
   mm.add({ desk: '(min-width: 1101px)', mob: '(max-width: 1100px)', rm: '(prefers-reduced-motion: reduce)' }, function (ctx) {
     var c = ctx.conditions;
-    if (c.rm) { document.querySelector('.approach').classList.add('no-pin'); setScene(0); return; }
+    var pinned = c.desk && !c.rm;
 
     /* JelPOS chapter */
-    if (c.desk) {
+    if (pinned) {
       ST.create({ trigger: '.jel__pin', start: 'top top', end: '+=180%', pin: true, onUpdate: function (st) { setScene(Math.min(3, Math.floor(st.progress * 4))); } });
     } else {
       scenes.forEach(function (s, i) { ST.create({ trigger: s, start: 'top 70%', end: 'bottom 40%', onToggle: function (st) { if (st.isActive) setScene(i); } }); });
@@ -229,24 +253,24 @@
 
     /* VELL runway */
     ST.create({
-      trigger: c.desk ? '.vell__stage' : '.vell__runway',
-      start: c.desk ? 'top top' : 'top 80%',
-      end: c.desk ? '+=220%' : 'bottom 20%',
-      pin: c.desk ? '.vell__stage' : false,
+      trigger: pinned ? '.vell__stage' : '.vell__runway',
+      start: pinned ? 'top top' : 'top 80%',
+      end: pinned ? '+=220%' : 'bottom 20%',
+      pin: pinned ? '.vell__stage' : false,
       scrub: true,
       onUpdate: function (st) { placeLooks(st.progress); }
     });
 
     /* Approach: horizontal track */
     var trackEl = document.querySelector('.approach__track');
-    if (c.desk) {
+    if (pinned) {
       document.querySelector('.approach').classList.remove('no-pin');
       var dist = function () { return Math.max(0, trackEl.scrollWidth - window.innerWidth); };
       gsap.to(trackEl, { x: function () { return -dist(); }, ease: 'none', scrollTrigger: { trigger: '.approach__pin', start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: true, invalidateOnRefresh: true } });
       gsap.fromTo('.approach__progress span', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.approach__pin', start: 'top top', end: function () { return '+=' + dist(); }, scrub: true, invalidateOnRefresh: true } });
     } else {
       document.querySelector('.approach').classList.add('no-pin');
-      gsap.utils.toArray('.step').forEach(function (st) { gsap.from(st, { y: 30, autoAlpha: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: st, start: 'top 88%', once: true } }); });
+      gsap.utils.toArray('.step').forEach(function (st) { gsap.from(st, { y: c.rm ? 0 : 30, autoAlpha: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: st, start: 'top 88%', once: true } }); });
     }
     return function () { gsap.set('.approach__track', { clearProps: 'transform' }); };
   });
@@ -254,7 +278,7 @@
   /* ---------- lab topology draws itself ---------- */
   var wires = gsap.utils.toArray('.lab__map .wires path');
   var nodes = gsap.utils.toArray('.lab__map .n');
-  if (!reduce) {
+  {
     wires.forEach(function (p) { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
     var labTl = gsap.timeline({ scrollTrigger: { trigger: '.lab__map', start: 'top 80%', end: 'center 45%', scrub: true } });
     labTl.from(nodes, { autoAlpha: 0, y: 10, stagger: .15, duration: .4 }, 0)

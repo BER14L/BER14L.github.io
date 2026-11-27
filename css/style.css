@@ -1,7 +1,7 @@
-/* Kaxa Jela — "Scan line" system */
+/* Kakha Jeladze — "Scan line" system */
 :root{
   --ink:#0E0E0C; --ink-2:#1A1A17; --paper:#EFEBE3; --paper-2:#E3DED3;
-  --mute:#6A665E; --mute-d:#9A958B; --laser:#FF2A1F;
+  --mute:#6A665E; --mute-d:#9A958B; --laser:#FF2A1F; --laser-ink:#C41A10; /* laser as text on paper: 5:1 */
   --rule-l:rgba(14,14,12,.14); --rule-d:rgba(239,235,227,.14);
   --display:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
   --body:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
@@ -23,11 +23,12 @@ h1,h2,h3,h4,p,dl,dd,figure{margin:0}
 :focus-visible{outline:2px solid var(--laser);outline-offset:3px}
 ::selection{background:var(--laser);color:var(--paper)}
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--laser);color:var(--paper);padding:10px 14px;font-family:var(--mono);font-size:13px}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--laser);color:var(--ink);padding:10px 14px;font-family:var(--mono);font-size:13px}
 .skip:focus{top:12px}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;line-height:1.5}
 html[lang="ka"] .mono{text-transform:none;letter-spacing:0}
 .idx{color:var(--laser)}
+.paper .idx{color:var(--laser-ink)}
 .label{display:flex;gap:.8em;align-items:center}
 .ink{background:var(--ink);color:var(--paper)}
 .paper{background:var(--paper);color:var(--ink)}
@@ -61,6 +62,7 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
   .nav__meta{order:3}
   .nav nav{order:4;width:100%}
   .nav__links{display:none;flex-direction:column;gap:0;padding:16px 0 8px}
+  html.menu-open{overflow:hidden}
   .nav.is-open{mix-blend-mode:normal;background:var(--ink);color:var(--paper);min-height:100svh;align-content:flex-start}
   .nav.is-open .nav__links{display:flex}
   .nav__links a{display:block;font-family:var(--display);font-weight:800;font-variation-settings:"wdth" 62;font-size:44px;line-height:1.1;padding:10px 0;border-bottom:1px solid var(--rule-d)}
@@ -71,15 +73,7 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
   .lang button{min-height:44px;min-width:44px}
   .footer a{display:inline-flex;align-items:center;min-height:44px}
 }
-/* laptop-height screens: keep the pinned JelPOS chapter inside the viewport */
-@media (min-width:1101px) and (max-height:920px){
-  .jel__pin{padding:72px 0 24px}
-  .jel__story{gap:14px}
-  .jel__title{font-size:clamp(64px,13vh,140px)}
-  .jel__lede{font-size:17px}
-  .jel__scene{padding:8px 0;font-size:15px}
-  .demo__node{min-height:180px}
-}
+
 
 /* HERO */
 .hero{min-height:100svh;overflow:hidden;display:flex;align-items:flex-end;isolation:isolate}
@@ -88,7 +82,7 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
 .hero__scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--laser);box-shadow:0 0 18px 2px rgba(255,42,31,.55),0 0 2px var(--laser);opacity:0;z-index:2;pointer-events:none}
 .hero__inner{width:100%;padding:120px var(--pad) clamp(28px,5vh,56px);display:grid;gap:clamp(18px,3vh,36px)}
 .hero__kicker{color:var(--mute-d)}
-.hero__name{font-size:clamp(84px,21.5vw,380px);display:flex;flex-wrap:wrap;column-gap:.12em;margin-left:-.04em}
+.hero__name{font-size:clamp(84px,min(21.5vw,32svh),380px);display:flex;flex-wrap:wrap;column-gap:.12em;margin-left:-.04em}
 .hero__row{display:inline-block}
 .js .hero__row{clip-path:inset(0 0 100% 0)}
 .hero__row--b{color:var(--paper)}
@@ -108,7 +102,12 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
 .manifesto .label{color:var(--mute)}
 .manifesto__text{font-size:clamp(40px,7.2vw,128px);line-height:.92;max-width:16ch}
 html[lang="ka"] .manifesto__text{font-size:clamp(28px,4.2vw,76px);max-width:26ch}
-html[lang="ka"] .hero__name{font-size:clamp(64px,14vw,260px)}
+html[lang="ka"] .hero__name{font-size:clamp(56px,min(24vw,24svh),260px)}
+/* Georgian compounds run long (პასუხისმგებლობა, ინფრასტრუქტურას ≈ 8em): on phones size display headings so the longest word fits */
+@media (max-width:600px){
+  html[lang="ka"] :is(.work-head__h,.index__h,.about__h,.approach__h,.lab__h,.contact__h){font-size:min(10vw,48px)}
+  html[lang="ka"] .manifesto__text{font-size:min(8.4vw,40px)}
+}
 html[lang="ka"] .hero__lede{max-width:24ch;font-size:clamp(20px,2.2vw,34px)}
 .w{display:inline-block}
 .manifesto__layers{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--rule-l);margin-left:auto;max-width:900px}
@@ -174,8 +173,17 @@ html[lang="ka"] .hero__lede{max-width:24ch;font-size:clamp(20px,2.2vw,34px)}
   .demo__pipe{display:none}
   .demo__node{min-height:150px}
 }
-@media (max-width:480px){.demo__flow{grid-template-columns:1fr}}
-
+@media (max-width:480px){.demo__flow{grid-template-columns:1fr}.demo__node{min-height:96px}}
+/* laptop-height screens: keep the pinned JelPOS chapter inside the viewport */
+@media (min-width:1101px) and (max-height:920px){
+  .jel__pin{padding:72px 0 24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .jel__story{gap:12px}
+  .jel__title{font-size:clamp(56px,14vh,140px)}
+  .jel__lede{font-size:16px;max-width:44ch}
+  .jel__scenes{max-width:none}
+  .jel__scene{padding:7px 0;font-size:14px;line-height:1.4;grid-template-columns:96px 1fr}
+  .demo__node{min-height:170px}
+}
 .jel__spec{display:grid;grid-template-columns:1fr 1fr minmax(220px,.7fr);gap:clamp(24px,3vw,56px);margin-top:clamp(40px,8vh,100px);align-items:start}
 .ledger__h{color:var(--laser);margin-bottom:10px}
 .ledger dl div{display:grid;grid-template-columns:110px 1fr;gap:14px;border-top:1px solid var(--rule-d);padding:12px 0;font-size:15px}
@@ -206,7 +214,7 @@ html[lang="ka"] .ledger dt{text-transform:none}
 .vell__track{position:absolute;inset:0;transform-style:preserve-3d}
 .look{position:absolute;left:50%;bottom:9%;width:clamp(120px,13vw,210px);transform-origin:50% 100%;background-repeat:no-repeat;filter:drop-shadow(0 24px 18px rgba(14,14,12,.18))}
 .vell__caption{grid-column:2;display:flex;gap:18px;justify-content:space-between;border-top:1px solid var(--rule-l);padding-top:12px}
-.vell__no{color:var(--laser)}
+.vell__no{color:var(--laser-ink)}
 .vell__credit{margin-top:24px}
 @media (max-width:900px){.vell__stage{grid-template-columns:1fr;min-height:auto}.vell__runway{height:70svh}.vell__caption{grid-column:1}}
 
@@ -242,7 +250,7 @@ html[lang="ka"] .ledger dt{text-transform:none}
 .about__body{grid-column:6/12;display:grid;gap:18px;font-size:clamp(17px,1.3vw,21px);margin-top:clamp(20px,6vh,60px)}
 .about__principles{grid-column:1/6;grid-row:2;align-self:end;counter-reset:p;display:grid}
 .about__principles li{counter-increment:p;display:grid;grid-template-columns:38px 1fr;border-top:1px solid var(--rule-l);padding:10px 0}
-.about__principles li::before{content:counter(p,decimal-leading-zero);color:var(--laser)}
+.about__principles li::before{content:counter(p,decimal-leading-zero);color:var(--laser-ink)}
 @media (max-width:900px){.about__h,.about__body,.about__principles{grid-column:1/-1;grid-row:auto}}
 
 /* DISCIPLINES */
@@ -288,7 +296,7 @@ html[lang="ka"] .skills__table tbody th{text-transform:none}
 .lab__map .n--hot rect{fill:var(--ink)}
 .lab__map .n--hot text{fill:var(--paper)}
 .lab__map .n:hover rect{fill:var(--laser)}
-.lab__map .n:hover text{fill:var(--paper)}
+.lab__map .n:hover text{fill:var(--ink)}
 .lab__map figcaption{color:var(--mute);margin-top:14px}
 @media (max-width:900px){.lab__grid{grid-template-columns:1fr}}
 
@@ -299,7 +307,8 @@ html[lang="ka"] .skills__table tbody th{text-transform:none}
 html[lang="ka"] .contact__h{font-size:clamp(40px,7vw,128px)}
 .contact__links{display:flex;flex-wrap:wrap;gap:12px}
 .magnetic{display:inline-flex;align-items:center;gap:14px;border:1px solid var(--rule-d);padding:18px 26px;min-height:56px;text-decoration:none;font-size:clamp(18px,1.6vw,24px);font-weight:600;transition:background .35s,color .35s,border-color .35s;will-change:transform}
-.magnetic:hover,.magnetic:focus-visible{background:var(--laser);border-color:var(--laser);color:var(--paper)}
+.magnetic:hover,.magnetic:focus-visible{background:var(--laser);border-color:var(--laser);color:var(--ink)}
+.magnetic:hover .contact__addr,.magnetic:focus-visible .contact__addr{opacity:1}
 .footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:24px var(--pad) 32px;border-top:1px solid var(--rule-d);color:var(--mute-d)}
 .footer a{text-decoration:none}
 .footer a:hover{color:var(--laser)}
@@ -317,12 +326,16 @@ html[lang="ka"] .contact__h{font-size:clamp(40px,7vw,128px)}
 .cursor__label{font-family:var(--mono);font-size:9px;color:var(--paper);letter-spacing:.08em}
 @media (pointer:coarse){.cursor{display:none}}
 
-.no-motion .hero__row{clip-path:none!important}
+.no-motion .hero__row{clip-path:none!important;opacity:1!important}
 .hero__field.is-fallback{background:radial-gradient(circle at 1px 1px,rgba(239,235,227,.16) 1px,transparent 1.4px) 0 0/6px 6px,radial-gradient(120% 80% at 70% 30%,#2a2925 0,var(--ink) 60%)}
 
 /* REDUCED MOTION */
+/* tone motion down to fades instead of killing it: no travel, no looping, colour/opacity still ease */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .js .hero__row{clip-path:none}
+  .hero__cueLine::after,.dot{animation:none}
+  .row__btn:hover .row__t{transform:none}
+  .row__body{transition-duration:.2s}
+  .magnetic{will-change:auto}
+  .js .hero__row{clip-path:none;opacity:0}
   .approach__track{width:auto;flex-wrap:wrap;row-gap:20px}
 }

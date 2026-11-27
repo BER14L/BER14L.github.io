@@ -9,7 +9,12 @@
 
   var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var fs = [
+    /* Phone GPUs run mediump as fp16: the sin-hash below collapses to 0 there and the field goes blank. */
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
     'precision mediump float;',
+    '#endif',
     'uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScan;uniform float uCell;uniform float uPower;',
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
@@ -57,14 +62,18 @@
   ['uRes', 'uTime', 'uMouse', 'uScan', 'uCell', 'uPower'].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  /* Render one fragment per dither cell (3 CSS px) and let CSS upscale it pixelated:
+     same look, a fraction of the fragment work on high-DPR phones. */
+  var CELL = 3;
   var state = { scan: reduce ? 1 : 0, mx: .7, my: .35, tx: .7, ty: .35, power: 0, tp: 0 };
   var running = false, visible = true, raf = 0, t0 = performance.now(), last = 0;
 
   function resize() {
     var r = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.round(r.width * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    var w = Math.max(1, Math.ceil(r.width / CELL)), h = Math.max(1, Math.ceil(r.height / CELL));
+    if (w === canvas.width && h === canvas.height) return;
+    canvas.width = w;
+    canvas.height = h;
     gl.viewport(0, 0, canvas.width, canvas.height);
     if (!running) draw(last);
   }
@@ -73,7 +82,7 @@
     gl.uniform1f(U.uTime, time);
     gl.uniform2f(U.uMouse, state.mx, state.my);
     gl.uniform1f(U.uScan, state.scan);
-    gl.uniform1f(U.uCell, Math.round(3 * dpr));
+    gl.uniform1f(U.uCell, 1);
     gl.uniform1f(U.uPower, state.power);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
