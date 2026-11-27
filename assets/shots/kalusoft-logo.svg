@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" width="190" height="40" role="img" aria-label="Kalusoft">
+  <!-- Kalusoft logo: mark + wordmark. Replace this one file to rebrand. -->
+  <rect width="40" height="40" rx="9" fill="#14b8a6"/>
+  <path d="M13.5 10.5v19M26.5 10.5 15.5 20.5M19 18l8 11.5" fill="none" stroke="#04201d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="53" y="28" fill="#e8e8ea" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" textLength="135" lengthAdjust="spacingAndGlyphs">KALUSOFT</text>
+</svg>
