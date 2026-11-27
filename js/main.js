@@ -49,59 +49,6 @@
     });
   });
 
-  /* ---------- VELL looks from the Maison Vell sprite sheet ---------- */
-  var SHEET = { src: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261102_042056_1a704ff7-b0e5-4a9f-bbda-62392b819fb6.png&w=3840&q=85', w: 960, h: 540 };
-  var LOOKS = [
-    { n: '15', t: 'Blush feather jacket and satin trousers', x: 12, y: 48, w: 164, h: 448 },
-    { n: '16', t: 'Sage pleated gown', x: 178, y: 48, w: 152, h: 448 },
-    { n: '17', t: 'Champagne satin trench', x: 331, y: 48, w: 139, h: 448 },
-    { n: '18', t: 'Blush billow blouse and trousers', x: 476, y: 48, w: 157, h: 448 },
-    { n: '19', t: 'Powder-blue coat', x: 634, y: 48, w: 133, h: 448 },
-    { n: '20', t: 'Ivory ruffle gown', x: 767, y: 48, w: 189, h: 448 }
-  ];
-  var track = document.querySelector('.vell__track');
-  var lookEls = [];
-  if (track) {
-    LOOKS.forEach(function (l) {
-      var el = document.createElement('div');
-      el.className = 'look';
-      el.style.backgroundImage = 'url("' + SHEET.src + '")';
-      el.style.backgroundSize = (SHEET.w / l.w * 100) + '% auto';
-      el.style.backgroundPosition = (l.x / (SHEET.w - l.w) * 100) + '% ' + (l.y / (SHEET.h - l.h) * 100) + '%';
-      el.style.aspectRatio = l.w + ' / ' + l.h;
-      track.appendChild(el);
-      lookEls.push(el);
-    });
-  }
-  var lookNo = document.getElementById('lookNo'), lookTitle = document.getElementById('lookTitle');
-  var GAP = 520; // depth between looks (px)
-  function placeLooks(p) {
-    if (reduce) { /* reduced motion: no depth travel, looks crossfade in place */
-      var at = p * (LOOKS.length - 1), fi = Math.round(at);
-      lookEls.forEach(function (el, i) {
-        el.style.transform = 'translate3d(-50%,0,0)';
-        el.style.opacity = Math.min(1, Math.max(0, 1.5 - Math.abs(at - i) * 2)).toFixed(3);
-        el.style.zIndex = String(i === fi ? 2 : 1);
-      });
-      if (lookNo && LOOKS[fi]) { lookNo.textContent = LOOKS[fi].n; lookTitle.textContent = LOOKS[fi].t; }
-      return;
-    }
-    var travel = GAP * (LOOKS.length - 1) + 380;
-    var front = 0, best = Infinity;
-    lookEls.forEach(function (el, i) {
-      var z = -i * GAP + p * travel;
-      var side = (i % 2 ? 1 : -1) * 12;
-      var op = z > 260 ? Math.max(0, 1 - (z - 260) / 220) : Math.min(1, 1 + (z + GAP * 3.4) / GAP);
-      el.style.transform = 'translate3d(calc(-50% + ' + side + '%),0,' + z + 'px)';
-      el.style.opacity = op.toFixed(3);
-      el.style.zIndex = String(1000 + Math.round(z));
-      var d = Math.abs(z - 120);
-      if (d < best && op > .2) { best = d; front = i; }
-    });
-    if (lookNo && LOOKS[front]) { lookNo.textContent = LOOKS[front].n; lookTitle.textContent = LOOKS[front].t; }
-  }
-  placeLooks(0);
-
   /* ---------- word splitting with an unsplit accessible copy ---------- */
   function split(el) {
     var text = el.textContent.trim();
@@ -157,37 +104,35 @@
     });
   });
 
-  /* ---------- hero intro: the laser prints the name ---------- */
-  var rows = gsap.utils.toArray('.hero__row');
+  /* ---------- hero intro: the name is on screen from the first paint ---------- */
+  /* (it is also the LCP element). The laser makes one fast pass over the field and the
+     name while the details settle in; any wheel, touch, key or click skips to the end. */
   var heroBits = gsap.utils.toArray('.hero__kicker, .hero__lede, .hero__data > div, .hero__cue, .nav');
   if (reduce) {
-    /* reduced motion: the name and the details fade in, nothing sweeps or travels */
+    /* reduced motion: no sweep, no travel; the details simply fade in */
     if (window.HeroField) window.HeroField.setScan(1);
-    gsap.set(rows, { clipPath: 'none' });
-    gsap.fromTo(rows, { autoAlpha: 0 }, { autoAlpha: 1, duration: .8, stagger: .15, delay: .1, ease: 'power1.out' });
-    gsap.from(heroBits, { autoAlpha: 0, duration: .8, stagger: .05, delay: .4, ease: 'power1.out' });
+    gsap.from(heroBits, { autoAlpha: 0, duration: .6, stagger: .04, delay: .1, ease: 'power1.out' });
   } else {
     var scan = document.querySelector('.hero__scan');
     var hero = document.querySelector('.hero');
     var s = { v: 0 };
     gsap.set(heroBits, { autoAlpha: 0, y: 14 });
-    var tl = gsap.timeline({ delay: .25 });
+    var tl = gsap.timeline({ delay: .1 });
     tl.set(scan, { autoAlpha: 1, y: 0 })
       .to(s, {
-        v: 1, duration: 1.9, ease: 'power2.inOut',
+        v: 1, duration: .9, ease: 'power2.inOut',
         onUpdate: function () {
-          var y = s.v * hero.offsetHeight;
-          gsap.set(scan, { y: y });
+          gsap.set(scan, { y: s.v * hero.offsetHeight });
           if (window.HeroField) window.HeroField.setScan(s.v);
-          rows.forEach(function (r) {
-            var top = r.getBoundingClientRect().top - hero.getBoundingClientRect().top;
-            var pct = Math.max(0, Math.min(100, 100 - (y - top) / r.offsetHeight * 100));
-            r.style.clipPath = 'inset(0 0 ' + pct + '% 0)';
-          });
         }
       })
-      .to(scan, { autoAlpha: 0, duration: .4 }, '-=.1')
-      .to(heroBits, { autoAlpha: 1, y: 0, duration: .9, stagger: .06, ease: 'power3.out' }, '-=.7');
+      .to(scan, { autoAlpha: 0, duration: .25 }, '-=.05')
+      .to(heroBits, { autoAlpha: 1, y: 0, duration: .6, stagger: .04, ease: 'power3.out' }, .3);
+    var skipEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    var unbindSkip = function () { skipEvents.forEach(function (e) { window.removeEventListener(e, skipIntro); }); };
+    var skipIntro = function () { if (tl.progress() < 1) tl.progress(1); unbindSkip(); };
+    skipEvents.forEach(function (e) { window.addEventListener(e, skipIntro, { passive: true }); });
+    tl.eventCallback('onComplete', unbindSkip);
 
     gsap.to('.hero__name', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero__field', { opacity: .25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -218,13 +163,12 @@
   window.addEventListener('langchange', function () {
     buildSplits(true);
     if (window.HeroField) window.HeroField.setScan(1);
-    rows.forEach(function (r) { r.style.clipPath = 'inset(0 0 0% 0)'; });
     requestAnimationFrame(function () { ST.refresh(); });
   });
 
   /* ---------- generic reveals ---------- */
   /* reduced motion keeps the reveals as plain fades (no travel) */
-  gsap.utils.toArray('.label, .jel__lede, .vell__lede, .about__body p, .lab__copy > p, .ledger dl > div, .skills__table tr, .row, .contact__links li').forEach(function (el) {
+  gsap.utils.toArray('.label, .jel__lede, .case__sub, .case__problem p, .tally, .case__constraints dl > div, .dec, .case__processText p, .case__mods, .about__body p, .lab__copy > p, .lab__learn > div, .ledger dl > div, .skills__table tr, .row, .contact__ask, .contact__links li').forEach(function (el) {
     gsap.from(el, { y: reduce ? 0 : 24, autoAlpha: 0, duration: reduce ? .7 : .9, ease: reduce ? 'power1.out' : 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
   });
   {
@@ -251,16 +195,6 @@
       scenes.forEach(function (s, i) { ST.create({ trigger: s, start: 'top 70%', end: 'bottom 40%', onToggle: function (st) { if (st.isActive) setScene(i); } }); });
     }
 
-    /* VELL runway */
-    ST.create({
-      trigger: pinned ? '.vell__stage' : '.vell__runway',
-      start: pinned ? 'top top' : 'top 80%',
-      end: pinned ? '+=220%' : 'bottom 20%',
-      pin: pinned ? '.vell__stage' : false,
-      scrub: true,
-      onUpdate: function (st) { placeLooks(st.progress); }
-    });
-
     /* Approach: horizontal track */
     var trackEl = document.querySelector('.approach__track');
     if (pinned) {
@@ -275,15 +209,21 @@
     return function () { gsap.set('.approach__track', { clearProps: 'transform' }); };
   });
 
-  /* ---------- lab topology draws itself ---------- */
-  var wires = gsap.utils.toArray('.lab__map .wires path');
-  var nodes = gsap.utils.toArray('.lab__map .n');
-  {
-    wires.forEach(function (p) { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
-    var labTl = gsap.timeline({ scrollTrigger: { trigger: '.lab__map', start: 'top 80%', end: 'center 45%', scrub: true } });
-    labTl.from(nodes, { autoAlpha: 0, y: 10, stagger: .15, duration: .4 }, 0)
-         .to(wires, { strokeDashoffset: 0, stagger: .12, duration: .6, ease: 'none' }, .1);
-  }
+  /* ---------- topology maps (lab, JelPOS architecture) draw themselves ---------- */
+  /* one timeline per svg: the case study ships a wide and a tall drawing, only one is shown */
+  gsap.utils.toArray('.lab__map svg, .case__map svg').forEach(function (svg) {
+    var wires = svg.querySelectorAll('.wires path');
+    var nodes = svg.querySelectorAll('.n');
+    wires.forEach(function (p) {
+      var L = 2000;
+      try { L = p.getTotalLength() || L; } catch (e) {}
+      p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    });
+    var each = 1.2 / Math.max(1, nodes.length);
+    var mapTl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', end: 'center 45%', scrub: true } });
+    mapTl.from(nodes, { autoAlpha: 0, y: reduce ? 0 : 10, stagger: each, duration: .4 }, 0)
+         .to(wires, { strokeDashoffset: 0, stagger: each, duration: .6, ease: 'none' }, .1);
+  });
 
   /* ---------- cursor + magnetic (fine pointers) ---------- */
   if (finePointer && !reduce) {
@@ -306,7 +246,7 @@
     });
   }
 
-  /* refresh after fonts and the sprite sheet settle */
+  /* refresh after fonts settle */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });
   window.addEventListener('load', function () { ST.refresh(); });
 })();
