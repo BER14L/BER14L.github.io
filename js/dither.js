@@ -40,7 +40,7 @@
     ' vec3 ink=vec3(.055,.055,.047); vec3 paper=vec3(.62,.6,.565);',
     ' vec3 col=mix(ink,paper,on);',
     ' float band=exp(-pow((y-uScan)*uRes.y/(uCell*6.),2.));',   /* red heat right behind the laser */
-    ' col=mix(col,vec3(1.,.165,.12),band*on*.9);',
+    ' col=mix(col,vec3(.737,.169,.137),band*on*.9);',
     ' gl_FragColor=vec4(col,1.);',
     '}'
   ].join('\n');

@@ -1,7 +1,7 @@
 /* Kakha Jeladze — "Scan line" system */
 :root{
   --ink:#0E0E0C; --ink-2:#1A1A17; --paper:#EFEBE3; --paper-2:#E3DED3;
-  --mute:#6A665E; --mute-d:#9A958B; --laser:#FF2A1F; --laser-ink:#C41A10; /* laser as text on paper: 5:1 */
+  --mute:#6A665E; --mute-d:#9A958B; --laser:#BC2B23; --laser-ink:#C41A10; /* laser as text on paper: 5:1 */
   --rule-l:rgba(14,14,12,.14); --rule-d:rgba(239,235,227,.14);
   --display:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
   --body:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
@@ -84,7 +84,7 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
 .hero{min-height:100svh;overflow:hidden;display:flex;align-items:flex-end;isolation:isolate}
 .hero__field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated;
   background:radial-gradient(120% 80% at 70% 30%,#2a2925 0,var(--ink) 60%)}
-.hero__scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--laser);box-shadow:0 0 18px 2px rgba(255,42,31,.55),0 0 2px var(--laser);opacity:0;z-index:2;pointer-events:none}
+.hero__scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--laser);box-shadow:0 0 18px 2px rgba(188,43,35,.55),0 0 2px var(--laser);opacity:0;z-index:2;pointer-events:none}
 .hero__inner{width:100%;padding:120px var(--pad) clamp(28px,5vh,56px);display:grid;gap:clamp(18px,3vh,36px)}
 .hero__kicker{color:var(--mute-d)}
 .hero__name{font-size:clamp(84px,min(21.5vw,32svh),380px);display:flex;flex-wrap:wrap;column-gap:.12em;margin-left:-.04em}
@@ -166,7 +166,7 @@ html[lang="ka"] .hero__lede{max-width:24ch;font-size:clamp(20px,2.2vw,34px)}
 .demo__menu button:hover{border-color:var(--paper)}
 .demo__menu button:active{transform:scale(.97);background:var(--paper);color:var(--ink)}
 .demo__queue,.demo__tickets{display:grid;gap:4px;align-content:start;font-size:11px}
-.demo__queue li{border-left:2px solid var(--laser);padding:3px 6px;background:rgba(255,42,31,.08);display:flex;justify-content:space-between;gap:6px}
+.demo__queue li{border-left:2px solid var(--laser);padding:3px 6px;background:rgba(188,43,35,.08);display:flex;justify-content:space-between;gap:6px}
 .demo__tickets li{border:1px dashed var(--rule-d);padding:4px 6px}
 .demo__big{font-size:44px!important;line-height:1!important;color:var(--paper);letter-spacing:-.02em!important}
 .demo__sub{color:var(--mute-d)}
