@@ -118,6 +118,8 @@ class Site {
     if (ps.menu !== this.state.menu) {
       document.documentElement.style.overflow = this.state.menu ? 'hidden' : '';
       const open = this.state.menu;
+      /* aria-modal menu: keep Tab and screen readers out of the page behind it */
+      document.querySelectorAll('main, .skip').forEach((el) => { el.inert = open; });
       requestAnimationFrame(() => {
         const t = open ? document.querySelector('.menu a') : document.querySelector('.nav__btn');
         if (t && t.focus && (open || document.activeElement === document.body)) t.focus();
@@ -406,8 +408,8 @@ class Site {
     else if (t.hasAttribute('data-copy')) site.copyEmail();
     else site.setState({ filter: t.getAttribute('data-filter') });
   });
-  const menu = document.getElementById('site-menu');
-  if (menu) menu.addEventListener('keydown', site.onMenuKey);
+  /* Escape closes the menu wherever focus is, including the Close button in the header */
+  document.addEventListener('keydown', (e) => { if (site.state.menu) site.onMenuKey(e); });
   site.componentDidMount();
   site.mounted = true;
 })();
