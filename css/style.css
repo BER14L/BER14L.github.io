@@ -56,11 +56,14 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
 .lang button[aria-pressed="true"]{opacity:1;box-shadow:inset 0 -2px 0 currentColor}
 .nav__menu{display:none;border:1px solid currentColor;padding:0 14px;min-height:44px;font-size:12px}
 @media (max-width:860px){
-  .nav{flex-wrap:wrap;row-gap:0}
+  /* one row on phones: mark + Menu; the language switch lives inside the open menu */
+  .nav{flex-wrap:wrap;gap:0 12px}
   .nav__clock{display:none}
   .nav__menu{display:block;order:2;margin-left:auto}
-  .nav__meta{order:3}
-  .nav nav{order:4;width:100%}
+  .nav nav{order:3;width:100%}
+  .nav__meta{display:none;order:4;width:100%}
+  .nav.is-open .nav__meta{display:flex;padding:20px 0 8px}
+  .nav.is-open .lang button{font-size:14px;min-width:56px;min-height:44px;padding:8px 14px}
   .nav__links{display:none;flex-direction:column;gap:0;padding:16px 0 8px}
   html.menu-open{overflow:hidden}
   .nav.is-open{mix-blend-mode:normal;background:var(--ink);color:var(--paper);min-height:100svh;align-content:flex-start}
@@ -136,6 +139,11 @@ html[lang="ka"] .hero__lede{max-width:24ch;font-size:clamp(20px,2.2vw,34px)}
 .jel__link:hover{color:var(--laser)}
 .row__link{color:var(--paper);text-decoration:none;border-bottom:1px solid var(--laser);white-space:nowrap}
 .row__link:hover{color:var(--laser)}
+@media (pointer:coarse){
+  /* 44px hit area without moving the underline; extends mostly into the paragraph's bottom padding */
+  .row__link{position:relative}
+  .row__link::before{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-24px}
+}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--laser);animation:blink 1.6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
 
