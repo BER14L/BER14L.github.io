@@ -70,6 +70,8 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
   .nav.is-open .nav__links{display:flex}
   .nav__links a{display:block;font-family:var(--display);font-weight:800;font-variation-settings:"wdth" 62;font-size:44px;line-height:1.1;padding:10px 0;border-bottom:1px solid var(--rule-d)}
   .nav__links a::after{display:none}
+  /* override the 13px desktop KA size so Georgian menu links match EN */
+  html[lang="ka"] .nav__links a{font-size:44px;font-variation-settings:"wdth" 62.5;line-height:1.15}
 }
 @media (pointer:coarse){
   .nav__mark{min-height:44px}
