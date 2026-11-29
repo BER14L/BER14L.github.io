@@ -1,7 +1,7 @@
 /* Kakha Jeladze — "Scan line" system */
 :root{
   --ink:#0E0E0C; --ink-2:#1A1A17; --paper:#EFEBE3; --paper-2:#E3DED3;
-  --mute:#6A665E; --mute-d:#9A958B; --laser:#BC2B23; --laser-ink:#C41A10; /* laser as text on paper: 5:1 */
+  --mute:#6A665E; --mute-d:#9A958B; --laser:#BC2B23; --laser-ink:#BC2B23; /* laser as text on paper: 5:1 */
   --rule-l:rgba(14,14,12,.14); --rule-d:rgba(239,235,227,.14);
   --display:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
   --body:"Archivo","Noto Sans Georgian",system-ui,sans-serif;
