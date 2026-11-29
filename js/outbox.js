@@ -48,7 +48,8 @@
     root.classList.toggle('is-offline', !online);
   }
 
-  function say(k, n) { hint.textContent = t(k).replace('{n}', n == null ? '' : n); }
+  /* {s} is the English plural ending; Georgian keeps the noun singular after a number */
+  function say(k, n) { hint.textContent = t(k).replace('{n}', n == null ? '' : n).replace('{s}', n === 1 ? '' : 's'); }
 
   function drain() {
     if (!online || draining || !outbox.length) return;
@@ -80,7 +81,7 @@
   net.addEventListener('click', function () {
     online = !online;
     render();
-    if (online) { say('demo.hBack', outbox.length); drain(); }
+    if (online) { say(outbox.length ? 'demo.hBack' : 'demo.hBack0', outbox.length); drain(); }
     else say('demo.hCut');
   });
 

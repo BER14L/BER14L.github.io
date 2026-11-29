@@ -15,13 +15,21 @@
   var menuBtn = document.querySelector('.nav__menu');
   var navEl = document.querySelector('.nav');
   /* while the full-screen menu is open the page behind it is inert and does not scroll */
+  function menuLabel() {
+    var lbl = menuBtn && menuBtn.querySelector('span');
+    if (lbl && window.I18N) lbl.textContent = window.I18N.t(navEl.classList.contains('is-open') ? 'nav.close' : 'nav.menu');
+  }
   function setMenu(open) {
     navEl.classList.toggle('is-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
+    menuLabel();
     docEl.classList.toggle('menu-open', open);
-    ['main', '.footer'].forEach(function (sel) { var el = document.querySelector(sel); if (el) el.inert = open; });
+    ['.skip', 'main', '.footer'].forEach(function (sel) { var el = document.querySelector(sel); if (el) el.inert = open; });
+    /* the open menu scrolls itself (phone landscape); Lenis must let its wheel events through */
+    navEl.toggleAttribute('data-lenis-prevent', open);
     if (window.__lenis) { if (open) window.__lenis.stop(); else window.__lenis.start(); }
   }
+  window.addEventListener('langchange', menuLabel);
   function closeMenu() {
     if (!navEl.classList.contains('is-open')) return;
     setMenu(false);
@@ -163,7 +171,7 @@
   window.addEventListener('langchange', function () {
     buildSplits(true);
     if (window.HeroField) window.HeroField.setScan(1);
-    requestAnimationFrame(function () { ST.refresh(); });
+    requestAnimationFrame(function () { recheckFit(); ST.refresh(); });
   });
 
   /* ---------- generic reveals ---------- */
@@ -183,13 +191,24 @@
   var scenes = gsap.utils.toArray('.jel__scene');
   function setScene(i) { scenes.forEach(function (s, j) { s.classList.toggle('is-active', j === i); }); }
 
+  /* pin the JelPOS chapter only when it fits the screen: on short or narrow desktops
+     (and in the longer Georgian copy) part of it would sit below the fold for the whole pin */
+  var jelPin = document.querySelector('.jel__pin');
+  function jelFits() { return Math.max(jelPin.offsetHeight, jelPin.scrollHeight) <= window.innerHeight + 1; }
+  var fitState = null;
+  function recheckFit() {
+    if (fitState === null) return;
+    if (jelFits() !== fitState) gsap.matchMediaRefresh();
+  }
+
   var mm = gsap.matchMedia();
   mm.add({ desk: '(min-width: 1101px)', mob: '(max-width: 1100px)', rm: '(prefers-reduced-motion: reduce)' }, function (ctx) {
     var c = ctx.conditions;
     var pinned = c.desk && !c.rm;
+    fitState = jelFits();
 
     /* JelPOS chapter */
-    if (pinned) {
+    if (pinned && fitState) {
       ST.create({ trigger: '.jel__pin', start: 'top top', end: '+=180%', pin: true, onUpdate: function (st) { setScene(Math.min(3, Math.floor(st.progress * 4))); } });
     } else {
       scenes.forEach(function (s, i) { ST.create({ trigger: s, start: 'top 70%', end: 'bottom 40%', onToggle: function (st) { if (st.isActive) setScene(i); } }); });
@@ -247,6 +266,8 @@
   }
 
   /* refresh after fonts settle */
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });
-  window.addEventListener('load', function () { ST.refresh(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { recheckFit(); ST.refresh(); });
+  window.addEventListener('load', function () { recheckFit(); ST.refresh(); });
+  var fitTimer = 0;
+  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(recheckFit, 250); });
 })();
