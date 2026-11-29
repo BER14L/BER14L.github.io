@@ -21,8 +21,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23ECE9E2%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23B43A26%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%228%22%2F%3E%3Cpath%20d%3D%22M16%203v26M3%2016h26%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Martian+Mono:wdth,wght@75..112.5,300..600&amp;family=Noto+Sans+Georgian:wght@200..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Martian+Mono:wdth,wght@75..112.5,300..600&amp;family=Noto+Sans+Georgian:wdth,wght@62.5..100,100..900&amp;display=swap">
 <link rel="stylesheet" href="css/sheet.css">
+<script src="js/lang.js" defer></script>
 <script src="js/sheet.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kakha Jeladze","url":"https://ber14l.github.io/","email":"k.jeladze@kalusoft.com","jobTitle":"Independent developer & SaaS founder","sameAs":["https://github.com/BER14L","https://www.linkedin.com/in/kakha-j-2a0ab6269/","https://kalusoft.com"]}</script>
 </head>
@@ -43,6 +44,7 @@
 <header class="nav">
   <a class="nav__name" href="#top" data-cur="Top"><span class="roll"><span class="roll__in" data-t="Kakha Jeladze">Kakha Jeladze</span></span></a>
   <p class="nav__sheet mono" aria-hidden="true"><span class="nav__geo" lang="ka"><span data-bind="sheetGeo">ა</span></span><span>Sheet <span data-bind="sheetNo">01</span> / 08</span><span>— <span data-bind="sheetName">Load-bearing software</span></span></p>
+  <div class="nav__end">
   <nav aria-label="Primary">
     <ul class="nav__links">
       <li><a href="#work"><span class="roll"><span class="roll__in" data-t="Work">Work</span></span></a></li>
@@ -51,7 +53,9 @@
       <li><a href="#contact"><span class="roll"><span class="roll__in" data-t="Contact">Contact</span></span></a></li>
     </ul>
   </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" class="lang__b" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" class="lang__b" data-lang="ka" lang="ka" aria-pressed="false">ქარ</button></div>
   <button class="nav__btn" type="button" aria-expanded="false" aria-controls="site-menu" data-toggle-menu><span data-bind="menuLabel">Menu</span></button>
+  </div>
 </header>
 
   <div class="menu" id="site-menu" hidden role="dialog" aria-modal="true" aria-label="Site menu">
@@ -90,10 +94,15 @@
     <div class="dim mono" aria-hidden="true"><span class="dim__end"></span><span class="dim__line dim__line--l"></span><span class="dim__lab">Idea → production · one person</span><span class="dim__line dim__line--r"></span><span class="dim__end"></span></div>
     <h1 class="hl" id="hero-h">
       <span class="sr">Load-bearing software.</span>
-      <span aria-hidden="true">
+      <span aria-hidden="true" class="only-en">
         <span class="hl__line hl__l1"><span class="hl__mask"><span class="ch" style="--i:0">L</span><span class="ch" style="--i:1">O</span><span class="ch" style="--i:2">A</span><span class="ch" style="--i:3">D</span><span class="ch" style="--i:4">—</span></span><span class="hl__def mono"><b>load-bearing, adj.</b><br>Carrying the weight of whatever is built on top of it.</span></span>
         <span class="hl__line hl__l2"><span class="hl__mask"><span class="ch" style="--i:5" data-flex="">B</span><span class="ch" style="--i:6" data-flex="">E</span><span class="ch" style="--i:7" data-flex="">A</span><span class="ch" style="--i:8" data-flex="">R</span><span class="ch" style="--i:9" data-flex="">I</span><span class="ch" style="--i:10" data-flex="">N</span><span class="ch" style="--i:11" data-flex="">G</span></span></span>
         <span class="hl__line hl__l3"><span class="hl__mask"><span class="ch" style="--i:12">S</span><span class="ch" style="--i:13">O</span><span class="ch" style="--i:14">F</span><span class="ch" style="--i:15">T</span><span class="ch" style="--i:16">W</span><span class="ch" style="--i:17">A</span><span class="ch" style="--i:18">R</span><span class="ch" style="--i:19">E</span><span class="ch red" style="--i:20">.</span></span></span>
+      </span>
+      <span aria-hidden="true" class="only-ka">
+        <span class="hl__line hl__l1"><span class="hl__mask"><span class="ch" style="--i:0">მ</span><span class="ch" style="--i:1">ზ</span><span class="ch" style="--i:2">ი</span><span class="ch" style="--i:3">დ</span><span class="ch" style="--i:4">ი</span></span><span class="hl__def mono"><b>მზიდი, ზედს.</b><br>ატარებს იმის წონას, რაც მასზეა აშენებული.</span></span>
+        <span class="hl__line hl__l2"><span class="hl__mask"><span class="ch" style="--i:5" data-flex="">პ</span><span class="ch" style="--i:6" data-flex="">რ</span><span class="ch" style="--i:7" data-flex="">ო</span><span class="ch" style="--i:8" data-flex="">გ</span><span class="ch" style="--i:9" data-flex="">რ</span><span class="ch" style="--i:10" data-flex="">ა</span><span class="ch" style="--i:11" data-flex="">მ</span><span class="ch" style="--i:12" data-flex="">უ</span><span class="ch" style="--i:13" data-flex="">ლ</span><span class="ch" style="--i:14" data-flex="">ი</span></span></span>
+        <span class="hl__line hl__l3"><span class="hl__mask"><span class="ch" style="--i:15">უ</span><span class="ch" style="--i:16">ზ</span><span class="ch" style="--i:17">რ</span><span class="ch" style="--i:18">უ</span><span class="ch" style="--i:19">ნ</span><span class="ch" style="--i:20">ვ</span><span class="ch" style="--i:21">ე</span><span class="ch" style="--i:22">ლ</span><span class="ch" style="--i:23">ყ</span><span class="ch" style="--i:24">ო</span><span class="ch" style="--i:25">ფ</span><span class="ch" style="--i:26">ა</span><span class="ch red" style="--i:27">.</span></span></span>
       </span>
     </h1>
   </div>
@@ -493,7 +502,8 @@
   <div class="g12">
     <div class="about__mk" data-reveal="up"><span class="geo" lang="ka">ე</span><span class="mono">Sheet 05 — About</span></div>
     <h2 class="sr" id="about-h">About</h2>
-    <p class="about__big" data-words=""><span class="w">I</span> <span class="w">work</span> <span class="w">alone,</span> <span class="w">so</span> <span class="w">I</span> <span class="w">work</span> <span class="w">across</span> <span class="w">the</span> <span class="w w--em">whole</span> <span class="w w--em">product:</span> <span class="w">finding</span> <span class="w">the</span> <span class="w">problem,</span> <span class="w">designing</span> <span class="w">the</span> <span class="w">interface,</span> <span class="w">planning</span> <span class="w">the</span> <span class="w">architecture,</span> <span class="w">writing</span> <span class="w">the</span> <span class="w">frontend</span> <span class="w">and</span> <span class="w">the</span> <span class="w">backend,</span> <span class="w">shaping</span> <span class="w">the</span> <span class="w">data,</span> <span class="w">then</span> <span class="w">deploying</span> <span class="w">and</span> <span class="w w--em">running</span> <span class="w w--em">what</span> <span class="w w--em">I</span> <span class="w w--em">ship.</span></p>
+    <p class="about__big only-en" data-words=""><span class="w">I</span> <span class="w">work</span> <span class="w">alone,</span> <span class="w">so</span> <span class="w">I</span> <span class="w">work</span> <span class="w">across</span> <span class="w">the</span> <span class="w w--em">whole</span> <span class="w w--em">product:</span> <span class="w">finding</span> <span class="w">the</span> <span class="w">problem,</span> <span class="w">designing</span> <span class="w">the</span> <span class="w">interface,</span> <span class="w">planning</span> <span class="w">the</span> <span class="w">architecture,</span> <span class="w">writing</span> <span class="w">the</span> <span class="w">frontend</span> <span class="w">and</span> <span class="w">the</span> <span class="w">backend,</span> <span class="w">shaping</span> <span class="w">the</span> <span class="w">data,</span> <span class="w">then</span> <span class="w">deploying</span> <span class="w">and</span> <span class="w w--em">running</span> <span class="w w--em">what</span> <span class="w w--em">I</span> <span class="w w--em">ship.</span></p>
+    <p class="about__big only-ka" data-words=""><span class="w">მარტო</span> <span class="w">ვმუშაობ,</span> <span class="w">ამიტომ</span> <span class="w w--em">მთელ</span> <span class="w w--em">პროდუქტზე</span> <span class="w">ვმუშაობ:</span> <span class="w">პრობლემის</span> <span class="w">პოვნა,</span> <span class="w">ინტერფეისის</span> <span class="w">დიზაინი,</span> <span class="w">არქიტექტურის</span> <span class="w">დაგეგმვა,</span> <span class="w">ფრონტენდისა</span> <span class="w">და</span> <span class="w">ბექენდის</span> <span class="w">წერა,</span> <span class="w">მონაცემების</span> <span class="w">სტრუქტურა,</span> <span class="w">ბოლოს</span> <span class="w">კი</span> <span class="w">გაშვება</span> <span class="w">და</span> <span class="w w--em">იმის</span> <span class="w w--em">მართვა,</span> <span class="w w--em">რასაც</span> <span class="w w--em">ვაქვეყნებ.</span></p>
   </div>
   <div class="about__more g12">
     <p class="about__p" data-reveal="up">I'd rather understand how something works underneath than lean on a framework I can't explain. To me, design and engineering are the same job, and the person who draws the screen should also know what happens when the network doesn't answer.</p>

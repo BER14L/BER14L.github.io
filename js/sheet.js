@@ -24,6 +24,8 @@ class Site {
 
   renderVals() {
     const s = this.state;
+    const t = (x) => (window.LANG ? window.LANG.t(x) : x);
+    const ka = !!(window.LANG && window.LANG.lang === 'ka');
     const SH = [['01', 'ა', 'Load-bearing software'], ['02', 'ბ', 'Index'], ['03', 'გ', 'JelPOS'], ['04', 'დ', 'VELL'], ['05', 'ე', 'About'], ['06', 'ვ', 'Approach'], ['07', 'ზ', 'Interests'], ['08', 'ჱ', 'Contact']];
     const sh = SH[s.sheet] || SH[0];
     const cls = ['site'];
@@ -54,7 +56,7 @@ class Site {
     const pad = (n) => (n < 10 ? '0' + n : '' + n);
     const terms = T.map((t, i) => ({ name: t[0], no: pad(i + 1), cls: 'term' + (s.filter === 'all' || s.filter === t[1] ? ' is-on' : '') }));
     const filters = F.map((f) => ({
-      label: f[1],
+      label: t(f[1]),
       count: pad(f[0] === 'all' ? T.length : T.filter((t) => t[1] === f[0]).length),
       pressed: s.filter === f[0] ? 'true' : 'false',
       pick: () => this.setState({ filter: f[0] })
@@ -64,20 +66,22 @@ class Site {
     return {
       accent: '#B43A26',
       rootClass: cls.join(' '),
-      sheetNo: sh[0], sheetGeo: sh[1], sheetName: sh[2],
+      sheetNo: sh[0], sheetGeo: sh[1], sheetName: t(sh[2]),
       time: s.time || '--:--',
       menuOpen: s.menu,
-      menuLabel: s.menu ? 'Close' : 'Menu',
+      menuLabel: t(s.menu ? 'Close' : 'Menu'),
       menuExpanded: s.menu ? 'true' : 'false',
       toggleMenu: this.toggleMenu, closeMenu: this.closeMenu, onMenuKey: this.onMenuKey,
       on0: on(0), on1: on(1), on2: on(2), on3: on(3), on4: on(4),
       d0: dn(0), d1: dn(1), d2: dn(2), d3: dn(3), d4: dn(4),
-      stepNo: pad(s.step + 1), stepName: STEPS[s.step], screenAlt: ALTS[s.step],
+      stepNo: pad(s.step + 1), stepName: t(STEPS[s.step]), screenAlt: t(ALTS[s.step]),
       terms: terms, filters: filters,
-      filterSummary: (fl ? fl[1] : 'All') + ': ' + shown + ' of ' + T.length + ' interests highlighted.',
+      filterSummary: ka
+        ? t(fl ? fl[1] : 'All') + ': მონიშნულია ' + shown + ' ინტერესი ' + T.length + '-დან.'
+        : (fl ? fl[1] : 'All') + ': ' + shown + ' of ' + T.length + ' interests highlighted.',
       copyEmail: this.copyEmail,
-      copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy address',
-      copyNote: s.copied === 'ok' ? 'On your clipboard' : s.copied === 'no' ? 'Copy is blocked here. Select the address above.' : ''
+      copyLabel: t(s.copied === 'ok' ? 'Copied ✓' : 'Copy address'),
+      copyNote: s.copied === 'ok' ? t('On your clipboard') : s.copied === 'no' ? t('Copy is blocked here. Select the address above.') : ''
     };
   }
 
@@ -100,6 +104,8 @@ class Site {
     this.onMove = (e) => { this.px = e.clientX; this.py = e.clientY; this.target(e.target); };
     this.onOut = (e) => { if (!e.relatedTarget && this.el && this.el.cur) this.el.cur.setAttribute('data-mode', 'off'); };
     this.onHz = () => this.setState({ hz: this.hzOk() });
+    this.onLang = () => { if (this.el) this.pickWords(); this.setState({}); requestAnimationFrame(() => { this.measure(); this.dirty = true; }); };
+    w.addEventListener('langchange', this.onLang);
     w.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
     w.addEventListener('resize', this.onResize);
     w.addEventListener('pointermove', this.onMove, { passive: true });
@@ -135,6 +141,7 @@ class Site {
     w.removeEventListener('resize', this.onResize);
     w.removeEventListener('pointermove', this.onMove);
     w.removeEventListener('pointerout', this.onOut);
+    w.removeEventListener('langchange', this.onLang);
     if (this.mqHz && this.mqHz.removeEventListener) this.mqHz.removeEventListener('change', this.onHz);
     if (this.io) this.io.disconnect();
     if (this.ro) this.ro.disconnect();
@@ -150,14 +157,14 @@ class Site {
       bTick: q('[data-b-tick]'), bTa: q('[data-b-ta]'), bTb: q('[data-b-tb]'),
       readA: q('[data-read-a]'), readM: q('[data-read-m]'), readP: q('[data-read-p]'),
       jel: q('[data-jel]'), vell: q('[data-vell]'), track: q('[data-track]'), stage: q('[data-rstage]'),
-      rail: q('[data-rail]'), rbar: q('[data-rbar]'), words: q('[data-words]'),
+      rail: q('[data-rail]'), rbar: q('[data-rbar]'),
       cur: q('[data-cur-root]'), curH: q('[data-cur-h]'), curV: q('[data-cur-v]'), curDot: q('[data-cur-dot]'), curLab: q('[data-cur-lab]'),
       peek: q('[data-peek-box]')
     };
     this.letters = qa('[data-flex]');
     this.steps = qa('[data-step]');
     this.sheets = qa('[data-sheet]');
-    this.wordEls = qa('[data-words] .w');
+    this.pickWords();
     this.mags = qa('[data-mag]');
     this.views = qa('[data-view]');
     const rev = qa('[data-reveal]');
@@ -173,6 +180,15 @@ class Site {
       this.ro = new ResizeObserver(() => this.measure());
       this.views.forEach((v) => this.ro.observe(v));
     }
+  }
+
+  /* two About paragraphs exist (EN, KA); animate the one that is displayed */
+  pickWords() {
+    const all = Array.prototype.slice.call(document.querySelectorAll('[data-words]'));
+    const w = all.find((el) => el.getClientRects().length) || all[0] || null;
+    this.el.words = w;
+    this.wordEls = w ? Array.prototype.slice.call(w.querySelectorAll('.w')) : [];
+    this.lit = -1; this.dirty = true;
   }
 
   measure() {

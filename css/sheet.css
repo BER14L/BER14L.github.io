@@ -4,7 +4,7 @@ a{color:inherit}a:hover{color:inherit}
 
 .site{--paper:#ECE9E2;--paper2:#E2DED5;--ink:#111110;--char:#2A2926;--grey:#5E5B55;--rule:rgba(17,17,16,.16);--bone:#E8E3D7;--acid:#D6F04A;--redhi:#E0553A;
 --g:clamp(16px,3.2vw,48px);--gap:clamp(12px,1.6vw,24px);--ease:cubic-bezier(.16,1,.3,1);--ease2:cubic-bezier(.7,0,.2,1);
---sans:"Mona Sans","Helvetica Neue",Arial,sans-serif;--mono:"Martian Mono",ui-monospace,Menlo,Consolas,monospace;--geo:"Noto Sans Georgian","Mona Sans",sans-serif;
+--sans:"Mona Sans","Noto Sans Georgian","Helvetica Neue",Arial,sans-serif;--mono:"Martian Mono","Noto Sans Georgian",ui-monospace,Menlo,Consolas,monospace;--geo:"Noto Sans Georgian","Mona Sans",sans-serif;
 position:relative;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;font-weight:400;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .site *,.site *::before,.site *::after{box-sizing:border-box}
 .site ::selection{background:var(--red);color:var(--paper)}
@@ -17,6 +17,18 @@ position:relative;background:var(--paper);color:var(--ink);font-family:var(--san
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
 .geo{font-family:var(--geo);font-weight:200;line-height:.8}
 .red{color:var(--red)}
+/* language variants: hand-built Georgian markup for the letter/word animations */
+html:not([lang="ka"]) .only-ka,html[lang="ka"] .only-en{display:none!important}
+/* Georgian has no case: keep labels and headings as written */
+html[lang="ka"] .site,html[lang="ka"] .site *{text-transform:none}
+html[lang="ka"] .site .hl{font-size:clamp(34px,9.4vw,164px);letter-spacing:-.03em}
+html[lang="ka"] .site .mono{letter-spacing:0}
+.nav a,.nav__sheet span,.lang__b{white-space:nowrap}
+html[lang="ka"] .nav__links{gap:22px}
+@media (max-width:1279px){html[lang="ka"] .nav__sheet{display:none}}
+html[lang="ka"] .work__h{font-size:clamp(38px,6.2vw,108px)}
+/* after a manual switch, replay the headline without the intro's one-second wait */
+.lang-swapped .ch{animation-delay:calc(var(--i,0)*22ms)}
 .touch-only{display:none}
 @media (hover:none),(pointer:coarse){.fine-only{display:none}.touch-only{display:inline}}
 
@@ -53,6 +65,12 @@ main{position:relative;z-index:1}
 .nav__links{display:flex;gap:30px}
 .nav__links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:13px;font-weight:550;letter-spacing:.005em}
 .nav__links a:hover{color:#fff}
+.nav__end{display:flex;align-items:center;gap:30px}
+.lang{display:flex;align-items:center}
+.lang__b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:36px;padding:0 6px;background:none;border:0;color:inherit;font:500 11px var(--mono);letter-spacing:.04em;cursor:pointer;opacity:.5;transition:opacity .3s}
+.lang__b[lang="ka"]{font:500 13px var(--geo)}
+.lang__b:hover{opacity:.85}
+.lang__b[aria-pressed="true"]{opacity:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .nav__btn{display:none;align-items:center;min-height:44px;min-width:44px;background:none;border:0;padding:0 2px;color:inherit;font:600 13px var(--sans);cursor:pointer}
 
 /* rolling link label */
@@ -565,6 +583,7 @@ a:hover .roll__in,a:focus-visible .roll__in,button:hover .roll__in,button:focus-
   .sheetgrid i:nth-child(n+5){display:none}
   .sheetgrid i:nth-child(4){border-right:1px solid rgba(17,17,16,.06)}
   .nav__links,.nav__sheet{display:none}
+  .nav__end{gap:10px}
   .nav__btn{display:inline-flex}
   .hero__m1{grid-column:1/7}.hero__m2{grid-column:1/13;grid-row:2;margin-top:14px}.hero__m3{grid-column:7/13}
   .hl__l2{padding-left:7%}
