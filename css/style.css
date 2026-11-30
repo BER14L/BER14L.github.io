@@ -395,6 +395,8 @@ html[lang="ka"] .contact__h{font-size:clamp(40px,7vw,128px)}
 .magnetic:hover,.magnetic:focus-visible{background:var(--laser);border-color:var(--laser);color:var(--paper)}
 .footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:24px var(--pad) 32px;border-top:1px solid var(--rule-d);color:var(--mute-d)}
 .footer a{text-decoration:none}
+.footer__mark{flex:0 0 100%;height:clamp(66px,7.3vw,102px);margin:8px 0 12px}
+.footer__mark svg{display:block}
 .footer a:hover{color:var(--laser)}
 
 /* split words (JS) */
