@@ -76,6 +76,20 @@ html[lang="ka"] .nav__links a{text-transform:none;letter-spacing:0;font-size:13p
   .nav__links a::after{display:none}
   /* override the 13px desktop KA size so Georgian menu links match EN */
   html[lang="ka"] .nav__links a{font-size:44px;font-variation-settings:"wdth" 62.5;line-height:1.15}
+  /* phones: a solid bar instead of the difference-blend overlay, which laid the name and
+     Menu button over body copy; slimmer padding; anchors land below the bar */
+  .nav{mix-blend-mode:normal;background:var(--ink);color:var(--paper);padding-top:8px;padding-bottom:8px}
+  html{scroll-padding-top:64px}
+  /* Georgian is off, so the open menu has no language switch to show */
+  .nav.is-open .nav__meta{display:none}
+}
+@media (max-width:600px){
+  /* "infrastructure" is wider than 13ch at phone size and ran past its box */
+  .lab .lab__h{max-width:none}
+  /* CV rows: a little tighter so the About sheet isn't a long scroll on phones */
+  .record__row{padding:12px 0}
+  .record__row p:not(.record__role){font-size:15px;line-height:1.45}
+  .record__lede{margin-bottom:28px}
 }
 @media (pointer:coarse){
   .nav__mark{min-height:44px}

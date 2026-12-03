@@ -198,7 +198,8 @@
     b.addEventListener('click', function () { if (b.getAttribute('data-lang') !== lang) apply(b.getAttribute('data-lang')); });
   });
   window.I18N = { t: t, get lang() { return lang; } };
-  var saved = null;
-  try { saved = localStorage.getItem('kj-lang'); } catch (e) {}
-  if (saved === 'ka') apply('ka');
+  /* Georgian is switched off for now: the EN/KA toggle is gone from the header and a saved
+     'ka' choice is cleared, so every visitor gets English. The KA strings above stay in place;
+     to turn Georgian back on, restore the .lang buttons and apply a saved 'ka' here again. */
+  try { localStorage.removeItem('kj-lang'); } catch (e) {}
 })();
