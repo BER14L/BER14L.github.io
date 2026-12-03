@@ -176,7 +176,7 @@
 
   /* ---------- generic reveals ---------- */
   /* reduced motion keeps the reveals as plain fades (no travel) */
-  gsap.utils.toArray('.label, .jel__lede, .case__sub, .case__problem p, .tally, .case__constraints dl > div, .dec, .case__processText p, .case__mods, .about__body p, .lab__copy > p, .lab__learn > div, .ledger dl > div, .skills__table tr, .row, .contact__ask, .contact__links li').forEach(function (el) {
+  gsap.utils.toArray('.label, .jel__lede, .case__sub, .case__problem p, .tally, .case__constraints dl > div, .dec, .case__processText p, .case__mods, .about__body p, .record__lede, .record__row, .lab__copy > p, .lab__learn > div, .ledger dl > div, .skills__table tr, .row, .contact__ask, .contact__links li').forEach(function (el) {
     gsap.from(el, { y: reduce ? 0 : 24, autoAlpha: 0, duration: reduce ? .7 : .9, ease: reduce ? 'power1.out' : 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
   });
   {
